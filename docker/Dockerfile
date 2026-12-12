@@ -1,4 +1,6 @@
-FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+# ComfyUI flags PyTorch older than 2.8 as unsupported. CUDA 12.6 runs on host drivers 560+;
+# scripts/check_host.sh confirms this image sees the GPU before you build.
+FROM pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
@@ -6,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git curl libgl1
 WORKDIR /app
 COPY requirements.txt custom_nodes.txt models.yaml ./
 COPY scripts ./scripts
+COPY workflows ./workflows
 
 ENV COMFY_DIR=/data/ComfyUI
 EXPOSE 8188

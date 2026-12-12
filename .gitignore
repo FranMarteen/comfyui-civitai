@@ -8,3 +8,7 @@ data/
 *.part
 __pycache__/
 .venv/
+node_modules
+outputs/
+package.json
+package-lock.json

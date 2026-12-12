@@ -1,0 +1,211 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "1. Checkpoint SDXL"
+    },
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "2. Imagem de referencia"
+    },
+    "inputs": {
+      "image": "example.png"
+    }
+  },
+  "3": {
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "3. Redimensionar"
+    },
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 1024,
+      "height": 1024,
+      "crop": "center"
+    }
+  },
+  "4": {
+    "class_type": "Canny",
+    "_meta": {
+      "title": "4. Canny (contornos)"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "low_threshold": 0.2,
+      "high_threshold": 0.5
+    }
+  },
+  "5": {
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "5. Ver contornos"
+    },
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "ControlNetLoader",
+    "_meta": {
+      "title": "6. Carregar ControlNet"
+    },
+    "inputs": {
+      "control_net_name": "controlnet-union-sdxl-promax.safetensors"
+    }
+  },
+  "7": {
+    "class_type": "SetUnionControlNetType",
+    "_meta": {
+      "title": "7. Tipo do ControlNet"
+    },
+    "inputs": {
+      "control_net": [
+        "6",
+        0
+      ],
+      "type": "canny/lineart/anime_lineart/mlsd"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "8. Prompt positivo"
+    },
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "photo of a young woman with fox ears and blonde hair in a pink dress, arms outstretched, on a grassy hill, blue sky, golden hour, realistic, highly detailed"
+    }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "9. Prompt negativo"
+    },
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "blurry, low quality, deformed, extra fingers, watermark, text"
+    }
+  },
+  "10": {
+    "class_type": "ControlNetApplyAdvanced",
+    "_meta": {
+      "title": "10. Aplicar ControlNet"
+    },
+    "inputs": {
+      "positive": [
+        "8",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "control_net": [
+        "7",
+        0
+      ],
+      "image": [
+        "4",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ],
+      "strength": 0.7,
+      "start_percent": 0.0,
+      "end_percent": 0.8
+    }
+  },
+  "11": {
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "11. Latente vazio"
+    },
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "12": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "12. KSampler"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "10",
+        1
+      ],
+      "latent_image": [
+        "11",
+        0
+      ],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    }
+  },
+  "13": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "13. VAE Decode"
+    },
+    "inputs": {
+      "samples": [
+        "12",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "14": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "14. Salvar imagem"
+    },
+    "inputs": {
+      "images": [
+        "13",
+        0
+      ],
+      "filename_prefix": "04_controlnet"
+    }
+  }
+}

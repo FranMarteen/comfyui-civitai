@@ -1,0 +1,212 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "1. Modelo Wan 2.1"
+    },
+    "inputs": {
+      "unet_name": "wan2.1_i2v_480p_14B_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "2. Encoder de texto"
+    },
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "3. VAE do Wan"
+    },
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPVisionLoader",
+    "_meta": {
+      "title": "4. CLIP Vision"
+    },
+    "inputs": {
+      "clip_name": "clip_vision_h.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "5. Primeiro quadro"
+    },
+    "inputs": {
+      "image": "example.png"
+    }
+  },
+  "6": {
+    "class_type": "CLIPVisionEncode",
+    "_meta": {
+      "title": "6. Codificar imagem"
+    },
+    "inputs": {
+      "clip_vision": [
+        "4",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ],
+      "crop": "none"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "7. Prompt positivo"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "the girl waves her arms and smiles, her hair and ears sway in the wind, clouds drift across the sky"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "8. Prompt negativo"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+    }
+  },
+  "9": {
+    "class_type": "WanImageToVideo",
+    "_meta": {
+      "title": "9. Tamanho e duracao"
+    },
+    "inputs": {
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "clip_vision_output": [
+        "6",
+        0
+      ],
+      "start_image": [
+        "5",
+        0
+      ],
+      "width": 512,
+      "height": 512,
+      "length": 33,
+      "batch_size": 1
+    }
+  },
+  "10": {
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "10. Shift"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "shift": 8.0
+    }
+  },
+  "11": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "11. KSampler"
+    },
+    "inputs": {
+      "model": [
+        "10",
+        0
+      ],
+      "positive": [
+        "9",
+        0
+      ],
+      "negative": [
+        "9",
+        1
+      ],
+      "latent_image": [
+        "9",
+        2
+      ],
+      "seed": 42,
+      "steps": 20,
+      "cfg": 6.0,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "12": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "12. VAE Decode"
+    },
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "13. Criar video"
+    },
+    "inputs": {
+      "images": [
+        "12",
+        0
+      ],
+      "fps": 16.0
+    }
+  },
+  "14": {
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "14. Salvar video"
+    },
+    "inputs": {
+      "video": [
+        "13",
+        0
+      ],
+      "filename_prefix": "video/06_wan_i2v",
+      "format": "auto",
+      "format.codec": "auto"
+    }
+  }
+}

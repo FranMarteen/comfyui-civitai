@@ -166,17 +166,27 @@ def fetch_url(url, dest, name, headers):
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / name
     part = out.with_suffix(out.suffix + ".part")
-    with requests.get(url, headers=headers, stream=True, timeout=60) as r:
+    # A leftover .part means an interrupted run: ask the server for the rest instead of starting over.
+    have = part.stat().st_size if part.exists() and not out.exists() else 0
+    req_headers = {**headers, "Range": f"bytes={have}-"} if have else headers
+    with requests.get(url, headers=req_headers, stream=True, timeout=60) as r:
         if r.status_code in (401, 403):
             sys.exit("Auth required: set HF_TOKEN (https://huggingface.co/settings/tokens).")
+        if r.status_code == 416:  # .part is not a prefix of this file (e.g. the upstream file changed)
+            part.unlink()
+            return fetch_url(url, dest, name, headers)
         r.raise_for_status()
-        total = int(r.headers.get("Content-Length", 0))
+        resumed = r.status_code == 206
+        if resumed:
+            total = int(r.headers["Content-Range"].rsplit("/", 1)[-1])
+        else:
+            total, have = int(r.headers.get("Content-Length", 0)), 0
         if out.exists() and (total == 0 or out.stat().st_size == total):
             print(f"skip   {out} (exists, {out.stat().st_size / 1e9:.2f} GB)")
             return
-        print(f"get    {url} -> {out} ({total / 1e9:.2f} GB)")
-        done, next_mark = 0, 1 << 30
-        with open(part, "wb") as fh:
+        print(f"get    {url} -> {out} ({total / 1e9:.2f} GB)" + (f", resuming at {have / 1e9:.2f} GB" if resumed else ""))
+        done, next_mark = have, ((have >> 30) + 1) << 30
+        with open(part, "ab" if resumed else "wb") as fh:
             for chunk in r.iter_content(1 << 20):
                 fh.write(chunk)
                 done += len(chunk)
@@ -186,7 +196,7 @@ def fetch_url(url, dest, name, headers):
             fh.flush()
             os.fsync(fh.fileno())  # force the write through the Drive mount before we report success
     if total and part.stat().st_size != total:
-        sys.exit(f"Incomplete download for {name}: {part.stat().st_size} of {total} bytes")
+        sys.exit(f"Incomplete download for {name}: {part.stat().st_size} of {total} bytes (rerun to resume)")
     part.replace(out)
     print(f"ok     {out}")
 
