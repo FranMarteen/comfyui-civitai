@@ -32,8 +32,8 @@ civitai:
   # Some of these were trained on women: use weight 0.5-0.8, "1boy, male" in the prompt,
   # "breasts, 1girl, female" in the negative, and A/B test with the same seed.
   - https://civitai.com/models/1945185    # Pose: BDSM sex machine
-  # CUT: https://civitai.com/models/1254837    # Sex Machine
-  # CUT: https://civitai.com/models/419704     # Milking Machines
+  - https://civitai.com/models/1254837    # Sex Machine
+  - https://civitai.com/models/419704     # Milking Machines
   # CUT: https://civitai.com/models/646445     # Machine & Tentacle Stationary Restraints (Pony)
   - https://civitai.com/models/1891441    # Better Sex Machine - Sci-Fi
   # CUT: https://civitai.com/models/1278515    # Bondage Poses 2
