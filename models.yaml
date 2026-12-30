@@ -2,9 +2,46 @@
 # (https://civitai.com/models/<id>?modelVersionId=<vid>). A bare model URL grabs the latest version.
 # Folder is chosen from the Civitai model type; override with `dest`.
 civitai:
-  # Add LoRAs / finetunes here, e.g.:
-  # - 2650268                                  # IntoRealism (SDXL checkpoint)
-  # - https://civitai.com/models/1662740       # Wan 14B t2v LoRA, latest version
+  # Curated list (collection "Favorite Models" on Civitai). Fictional adult male characters only.
+  # A bare model URL grabs the LATEST version: check it matches the base (SDXL/Pony/Illustrious)
+  # of the checkpoint you use, and pin a version id here if it does not.
+
+  # --- Checkpoints, male-focused (images) ---
+  - https://civitai.com/models/952176     # HomoFidelis XL
+  - https://civitai.com/models/272854     # HomoSomnium
+  - https://civitai.com/models/5348       # Silverjow
+  - https://civitai.com/models/18359      # TurboMale
+  - https://civitai.com/models/827184     # WAI-illustrious-SDXL (anime)
+
+  # --- Male body / style LoRAs ---
+  - https://civitai.com/models/548419     # Gay porn (SDXL/Pony/Illustrious)
+  - https://civitai.com/models/1960617    # Gay Sexy Pose
+  - https://civitai.com/models/1448487    # Muscular Male / Bara Mix Styles
+  - https://civitai.com/models/10319      # Gay621 Furry
+  - https://civitai.com/models/2206346    # Flaccid VTX
+  - https://civitai.com/models/1961152    # MaleAI
+  - https://civitai.com/models/2066572    # Malebolgia
+  - https://civitai.com/models/503815     # Nova Furry XL
+
+  # --- Rubber / latex / drone style ---
+  - https://civitai.com/models/1327969    # Rubber Sex Golem
+  - https://civitai.com/models/2536253    # Bara Bodysuit [Male]
+  - https://civitai.com/models/2340137    # Rubber Style
+
+  # --- Machines / milking / restraints / poses ---
+  # Some of these were trained on women: use weight 0.5-0.8, "1boy, male" in the prompt,
+  # "breasts, 1girl, female" in the negative, and A/B test with the same seed.
+  - https://civitai.com/models/1945185    # Pose: BDSM sex machine
+  - https://civitai.com/models/1254837    # Sex Machine
+  - https://civitai.com/models/419704     # Milking Machines
+  - https://civitai.com/models/646445     # Machine & Tentacle Stationary Restraints (Pony)
+  - https://civitai.com/models/1891441    # Better Sex Machine - Sci-Fi
+  - https://civitai.com/models/1278515    # Bondage Poses 2
+
+  # --- Video LoRAs (need the Wan 2.2 base below + a Wan 2.2 workflow; not in workflows/ yet) ---
+  # - https://civitai.com/models/2206922  # Wan2.2 i2v Gay anal sex
+  # - https://civitai.com/models/2448294  # Wan 2.2 Fucking Machine
+  # - 2439407                             # WAN 2.2 Enhanced NSFW | SVI (checkpoint, heavy)
 
 # Hugging Face files (set HF_TOKEN for gated repos). Total below: ~37.5 GB.
 # Each block names the workflows/ file that needs it; comment a block out to skip its download.
