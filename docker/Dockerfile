@@ -5,6 +5,9 @@ FROM pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
 RUN apt-get update && apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
+# Debian-based image marks its Python as externally managed (PEP 668); this is a throwaway container.
+ENV PIP_BREAK_SYSTEM_PACKAGES=1
+
 WORKDIR /app
 COPY requirements.txt custom_nodes.txt models.yaml ./
 COPY scripts ./scripts
